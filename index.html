@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radar Prático DAAE MKII</title>
+    
+    <!-- Fontes Táticas/Minimalistas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #07090f; /* Quase preto absoluto */
+            --panel-bg: #0f1522; /* Azul escuro muito denso */
+            --text-main: #94a3b8; /* Cinza claro tático */
+            --text-bright: #f8fafc;
+            --accent: #00e5ff; /* Cyan tático / HUD */
+            --accent-glow: rgba(0, 229, 255, 0.3);
+            --border-dim: #1e293b;
+            --border-bright: #334155;
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(rgba(15, 21, 34, 0.8) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 21, 34, 0.8) 1px, transparent 1px);
+            background-size: 30px 30px; /* Grade de fundo sutil */
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            line-height: 1.6;
+        }
+
+        .container {
+            background-color: rgba(15, 21, 34, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 4px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), inset 0 0 0 1px var(--border-bright);
+            max-width: 850px;
+            width: 100%;
+            position: relative;
+        }
+
+        /* Detalhes nos cantos para visual tech */
+        .container::before, .container::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border: 2px solid var(--accent);
+            pointer-events: none;
+        }
+        .container::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+        .container::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+        h1 {
+            font-family: 'Rajdhani', sans-serif;
+            text-align: center;
+            color: var(--text-bright);
+            font-size: 2.2em;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin: 0 0 5px 0;
+            text-shadow: 0 0 10px rgba(248, 250, 252, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--accent);
+            font-size: 1.1em;
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .config-panel {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 20px 25px;
+            border-radius: 2px;
+            border-left: 3px solid var(--border-bright);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+            color: var(--text-bright);
+            text-transform: uppercase;
+        }
+
+        input[type="text"], input[type="password"], textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 2px;
+            border: 1px solid var(--border-dim);
+            background-color: rgba(0, 0, 0, 0.5);
+            color: var(--accent);
+            box-sizing: border-box;
+            font-size: 0.95em;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: rgba(0, 229, 255, 0.02);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        
+        input::placeholder, textarea::placeholder {
+            color: #475569;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85em;
+            color: #64748b;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 2px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: inset 0 0 0 rgba(0,229,255,0);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--accent);
+            color: #000;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(2px);
+        }
+
+        button:disabled {
+            border-color: var(--border-bright);
+            color: var(--border-bright);
+            cursor: not-allowed;
+            background: transparent;
+        }
+
+        #error-box {
+            display: none;
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            padding: 15px;
+            border-radius: 2px;
+            border-left: 4px solid var(--danger);
+            margin-bottom: 25px;
+            font-size: 0.9em;
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--accent);
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Animação estilo Radar */
+        .radar-spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 1px solid var(--border-bright);
+            border-radius: 50%;
+            position: relative;
+            vertical-align: middle;
+            margin-right: 12px;
+            overflow: hidden;
+        }
+        .radar-spinner::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50%;
+            height: 50%;
+            background: conic-gradient(from 0deg, transparent 70%, var(--accent) 100%);
+            transform-origin: 0% 0%;
+            animation: radar-spin 1.5s linear infinite;
+        }
+
+        @keyframes radar-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        #result {
+            display: none;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px dashed var(--border-bright);
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #resTitulo {
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text-bright);
+            font-size: 1.6em;
+            margin-top: 0;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .tag {
+            background-color: transparent;
+            padding: 4px 12px;
+            border: 1px solid currentColor;
+            border-radius: 2px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9em;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Cores Táticas para as Tags vazadas */
+        .tag.nacional { color: #10b981; }
+        .tag.internacional { color: #a855f7; }
+        .tag.aeroespacial { color: #38bdf8; }
+        .tag.defesa { color: #f59e0b; }
+        .tag.ambos { color: #ef4444; }
+        .tag.data { color: #cbd5e1; border-color: #475569; }
+        
+        /* Layout Grid para QR Code e Texto */
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 768px) {
+            .result-grid {
+                grid-template-columns: auto 1fr;
+            }
+        }
+
+        #qrCodeContainer {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border: 1px solid var(--border-dim);
+            border-radius: 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 180px;
+        }
+
+        #qrCodeContainer p {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.85em;
+            color: #64748b;
+            margin: 0 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #qrCodeImg {
+            border: 10px solid white; /* Fundo branco essencial para leitura do QR */
+            border-radius: 2px;
+            display: none;
+            width: 140px;
+            height: 140px;
+            background: white;
+        }
+
+        .summary {
+            background-color: rgba(0,0,0,0.2);
+            padding: 25px;
+            border-radius: 2px;
+            border-left: 3px solid var(--accent);
+            position: relative;
+        }
+
+        /* Marcador visual de documento */
+        .summary::before {
+            content: 'DOC // CLASSIFICADO';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            background: var(--bg-color);
+            padding: 0 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.75em;
+            color: #475569;
+            letter-spacing: 1px;
+        }
+
+        .summary p {
+            margin-top: 0;
+            margin-bottom: 18px;
+            text-align: justify;
+            font-size: 1.05em;
+            color: #cbd5e1;
+        }
+        .summary p:last-child {
+            margin-bottom: 0;
+        }
+
+        .word-count {
+            text-align: right;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9em;
+            color: #64748b;
+            margin-top: 15px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Radar Prático</h1>
+    <div class="subtitle">DAAE MKII // Intel System</div>
+    
+    <div id="error-box"></div>
+
+    <div class="config-panel">
+        <label for="apiKey">🔑 Credencial API (Gemini):</label>
+        <input type="password" id="apiKey" placeholder="Insira a chave de segurança..." autocomplete="off" />
+        <label class="checkbox-group" style="text-transform: none; font-family: 'Inter', sans-serif; font-weight: 400; color: #64748b;">
+            <input type="checkbox" id="lembrarChave" />
+            Manter credencial na memória local deste terminal
+        </label>
+    </div>
+
+    <div class="form-group">
+        <label for="newsUrl">🔗 Vetor de Origem (URL):</label>
+        <input type="text" id="newsUrl" placeholder="Ex: https://www.defesanet.com.br/..." autocomplete="off" />
+    </div>
+
+    <div class="form-group">
+        <label for="newsText">📝 Inserção Manual de Dados (Redundância):</label>
+        <textarea id="newsText" rows="5" placeholder="Em caso de bloqueio da URL, cole o texto integral da inteligência aqui..."></textarea>
+    </div>
+
+    <button id="btnAnalise" onclick="processarNoticia()">Iniciar Processamento</button>
+
+    <div id="loading">
+        <div class="radar-spinner"></div> Analisando dados capturados...
+    </div>
+
+    <div id="result">
+        <h2 id="resTitulo">Título da Matéria</h2>
+        <div class="tags">
+            <span class="tag data" id="tagData">Data</span>
+            <span class="tag" id="tagSetor">Setor</span>
+            <span class="tag" id="tagOrigem">Origem</span>
+        </div>
+        
+        <div class="result-grid">
+            <div id="qrCodeContainer">
+                <p>Acesso Original</p>
+                <img id="qrCodeImg" src="" alt="QR Code" />
+            </div>
+
+            <div>
+                <div class="summary" id="resResumo">
+                    <!-- Resumo em 3 parágrafos aparecerá aqui -->
+                </div>
+                <div class="word-count" id="resWordCount">Palavras: 0</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const showError = (msg) => {
+        const errorBox = document.getElementById('error-box');
+        errorBox.innerHTML = `<strong>AVISO:</strong> ${msg}`;
+        errorBox.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const hideError = () => {
+        document.getElementById('error-box').style.display = 'none';
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const chaveSalva = localStorage.getItem("gemini_api_key_radar_mkii");
+        if (chaveSalva) {
+            document.getElementById("apiKey").value = chaveSalva;
+            document.getElementById("lembrarChave").checked = true;
+        }
+    });
+
+    async function extrairTextoDaURL(url) {
+        let html = "";
+        
+        try {
+            // Tenta o primeiro proxy (AllOrigins)
+            const proxyUrl1 = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+            const response1 = await fetch(proxyUrl1);
+            if (response1.ok) {
+                const data = await response1.json();
+                if (data.contents) html = data.contents;
+            }
+        } catch (e) {
+            console.warn("AllOrigins proxy failed, trying fallback...", e);
+        }
+
+        if (!html) {
+            try {
+                // Tenta o segundo proxy (CodeTabs) como contingência
+                const proxyUrl2 = `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`;
+                const response2 = await fetch(proxyUrl2);
+                if (response2.ok) {
+                    html = await response2.text();
+                }
+            } catch (e) {
+                console.warn("CodeTabs proxy also failed.", e);
+            }
+        }
+
+        if (!html) {
+            throw new Error("Falha de rede ou bloqueio no site alvo. Não foi possível extrair o texto via URL. Por favor, utilize a inserção manual de dados.");
+        }
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        
+        const elementsToRemove = doc.querySelectorAll('script, style, nav, footer, header, aside, iframe, noscript');
+        elementsToRemove.forEach(el => el.remove());
+
+        // Tenta capturar a data nos metadados da página antes de limpar tudo
+        let dataMateria = "";
+        const metaDate = doc.querySelector('meta[property="article:published_time"], meta[name="pubdate"], meta[name="date"], meta[property="og:article:published_time"]');
+        if (metaDate) dataMateria = metaDate.getAttribute('content');
+        if (!dataMateria) {
+            const timeTag = doc.querySelector('time');
+            if (timeTag) dataMateria = timeTag.getAttribute('datetime') || timeTag.innerText;
+        }
+
+        // Volta para a lógica da V1 (mais estável): buscar apenas parágrafos (<p>)
+        const paragrafos = Array.from(doc.querySelectorAll('p'))
+                                .map(p => p.innerText.trim())
+                                .filter(p => p.length > 30);
+        
+        let textoExtraido = paragrafos.join('\n\n');
+        
+        // Se encontrou a data no código, injeta no início do texto para o Gemini ler
+        if (dataMateria) {
+            textoExtraido = `[METADADO DE DATA ENCONTRADO NO SITE: ${dataMateria}]\n\n` + textoExtraido;
+        }
+        
+        return textoExtraido;
+    }
+
+    async function processarNoticia() {
+        hideError();
+        
+        const apiKey = document.getElementById('apiKey').value.trim();
+        const url = document.getElementById('newsUrl').value.trim();
+        const textoManual = document.getElementById('newsText').value.trim();
+        const lembrarChave = document.getElementById('lembrarChave').checked;
+        const btn = document.getElementById('btnAnalise');
+        const loading = document.getElementById('loading');
+        const resultDiv = document.getElementById('result');
+
+        if (!apiKey) {
+            showError("A credencial da API é obrigatória para iniciar a operação.");
+            document.getElementById('apiKey').focus();
+            return;
+        }
+
+        if (!url && !textoManual) {
+            showError("Forneça um Vetor de Origem (URL) ou insira os dados manualmente.");
+            return;
+        }
+
+        if (url && !url.startsWith("http")) {
+            showError("Vetor de origem inválido. O link (URL) deve iniciar com http:// ou https://.");
+            document.getElementById('newsUrl').focus();
+            return;
+        }
+
+        if (lembrarChave) {
+            localStorage.setItem("gemini_api_key_radar_mkii", apiKey);
+        } else {
+            localStorage.removeItem("gemini_api_key_radar_mkii");
+        }
+
+        btn.disabled = true;
+        btn.innerText = "PROCESSANDO...";
+        loading.style.display = "block";
+        resultDiv.style.display = "none";
+
+        try {
+            let textoExtraido = "";
+            if (textoManual.length > 50) {
+                textoExtraido = textoManual; 
+            } else {
+                textoExtraido = await extrairTextoDaURL(url);
+            }
+            
+            if (!textoExtraido || textoExtraido.length < 100) {
+                throw new Error("Densidade de dados insuficiente. Insira o texto manualmente no painel de redundância.");
+            }
+
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+            
+            const prompt = `Atue como um analista sênior de inteligência militar e aeroespacial. 
+Leia o texto abaixo extraído de uma notícia e resuma.
+
+Regras OBRIGATÓRIAS (Punição severa em caso de descumprimento):
+1. SEM ALUCINAÇÕES: Utilize APENAS as informações presentes no texto fornecido.
+2. EXTENSÃO: O resumo deve ter EXATAMENTE 3 parágrafos estruturados em HTML (<p>). 
+3. CONTAGEM DE PALAVRAS: O resumo gerado DEVE conter no total entre 180 e 240 palavras (Se houver material para isso).
+4. DATA: Extraia a data de publicação da matéria estritamente para o formato DD/MM/AAAA.
+5. FORMATO: Você deve retornar APENAS um JSON válido.
+
+Texto extraído:
+---
+${textoExtraido.substring(0, 15000)}
+---`;
+
+            const requestBody = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { 
+                    temperature: 0.1, 
+                    responseMimeType: "application/json", 
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            titulo: { type: "STRING", description: "O título da matéria" },
+                            data_publicacao: { type: "STRING", description: "Data de publicação da matéria no formato DD/MM/AAAA. Retorne 'Data Desconhecida' se não houver indicativo de data." },
+                            resumo: { type: "STRING", description: "O resumo contendo exatamente 3 tags <p> e com tamanho total entre 180 e 240 palavras." },
+                            setor: { type: "STRING", description: "Classifique estritamente como: 'Aeroespacial', 'Defesa', 'Aeroespacial e Defesa' ou 'Geral'" },
+                            origem: { type: "STRING", description: "Classifique estritamente como: 'Nacional' ou 'Internacional'" }
+                        },
+                        required: ["titulo", "data_publicacao", "resumo", "setor", "origem"]
+                    }
+                } 
+            };
+
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(requestBody)
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                if (data.error.code === 400 || data.error.message.includes("API key")) {
+                    throw new Error("Credencial inválida ou revogada.");
+                }
+                throw new Error(data.error.message);
+            }
+
+            const resultadoTexto = data.candidates[0].content.parts[0].text;
+            const resultado = JSON.parse(resultadoTexto);
+
+            document.getElementById('resTitulo').innerText = resultado.titulo;
+            document.getElementById('resResumo').innerHTML = resultado.resumo;
+            
+            const tagData = document.getElementById('tagData');
+            tagData.innerText = resultado.data_publicacao;
+            tagData.className = "tag data";
+            
+            const tagSetor = document.getElementById('tagSetor');
+            tagSetor.innerText = resultado.setor;
+            tagSetor.className = "tag"; 
+            const setorLower = resultado.setor.toLowerCase();
+            if(setorLower.includes('aeroespacial') && setorLower.includes('defesa')) {
+                tagSetor.classList.add('ambos');
+            } else if(setorLower.includes('aeroespacial')) {
+                tagSetor.classList.add('aeroespacial');
+            } else if(setorLower.includes('defesa')) {
+                tagSetor.classList.add('defesa');
+            }
+
+            const tagOrigem = document.getElementById('tagOrigem');
+            tagOrigem.innerText = resultado.origem;
+            tagOrigem.className = "tag"; 
+            if(resultado.origem.toLowerCase() === 'nacional') tagOrigem.classList.add('nacional');
+            if(resultado.origem.toLowerCase() === 'internacional') tagOrigem.classList.add('internacional');
+
+            const textoPuro = document.getElementById('resResumo').innerText;
+            const wordCount = textoPuro.trim().split(/\s+/).length;
+            const countDiv = document.getElementById('resWordCount');
+            countDiv.innerText = `PALAVRAS: ${wordCount}`;
+            
+            if (wordCount < 180 || wordCount > 240) {
+                 countDiv.style.color = "#f59e0b";
+                 countDiv.innerText += " [ALERTA: FORA DO ESCOPO DE 180-240]";
+            } else {
+                 countDiv.style.color = "#10b981";
+                 countDiv.innerText += " [PARÂMETROS ACEITOS]";
+            }
+
+            const qrCodeContainer = document.getElementById('qrCodeContainer');
+            const qrCodeImg = document.getElementById('qrCodeImg');
+            
+            if (url) {
+                qrCodeContainer.style.display = "flex";
+                qrCodeImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(url)}&ecc=H`;
+                qrCodeImg.onload = () => { qrCodeImg.style.display = "block"; };
+            } else {
+                qrCodeContainer.style.display = "none";
+            }
+
+            resultDiv.style.display = "block";
+
+        } catch (error) {
+            console.error(error);
+            showError(error.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "INICIAR PROCESSAMENTO";
+            loading.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
